@@ -7,7 +7,7 @@ type L = Record<Lang, string>;
 export const profile = {
   name: 'Riffael',
   role: { zh: '一人公司 · Build in Public', en: 'One-person company · Build in Public' } as L,
-  photo: '/me.jpg',
+  photo: '/portrait.jpg',
 };
 
 export const contact = {
