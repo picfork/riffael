@@ -12,8 +12,12 @@
   --color-paper: oklch(96.5% 0.009 85); --color-paper-2: oklch(93.5% 0.011 85); --color-paper-3: oklch(90% 0.013 85);
   --color-ink: oklch(21% 0.012 60); --color-ink-2: oklch(38% 0.012 60); --color-muted: oklch(50% 0.012 65);
   --color-rule: oklch(84% 0.012 80);
+  /* 墨黑底（联系区）上的字和线，弹窗遮罩 */
+  --color-night-ink-2: oklch(82% 0.01 80); --color-night-muted: oklch(68% 0.01 75); --color-night-rule: oklch(34% 0.01 60); --color-night-hover: oklch(28% 0.01 60);
+  --color-scrim: oklch(21% 0.012 60 / 0.55);
   --color-accent: oklch(55% 0.19 32); --color-accent-deep: oklch(45% 0.16 30); --color-accent-ink: oklch(98% 0.005 85); --color-focus: oklch(55% 0.19 32);
   --font-display: "Sofia Sans Extra Condensed", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", ui-sans-serif, sans-serif; --font-body: "Barlow", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", ui-sans-serif, sans-serif;
+  --font-seal: Georgia, "Songti SC", serif;
   --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --radius-card: 0; --radius-pill: 0; --rule-hair: 1px; --shadow-card: none;
   --tracking-display: -0.005em; --display-weight: 300;

@@ -8,3 +8,4 @@ dist/
 .code-review-graph/
 .impeccable/
 .claude/settings.local.json
+.hallmark/
