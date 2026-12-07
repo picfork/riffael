@@ -4,7 +4,8 @@ import '@fontsource/sofia-sans-extra-condensed/500.css';
 import '@fontsource/barlow/400.css';
 import '@fontsource/barlow/500.css';
 import '../styles/site.css';
-import { profile, socials, works, url, type Lang } from '../data';
+import { getImage } from 'astro:assets';
+import { profile, contact, socials, works, url, type Lang } from '../data';
 import { t, home } from '../i18n';
 
 interface Props {
@@ -15,20 +16,28 @@ const { title, description, jobTitle, htmlLang, ogLocale, skip } = t[lang];
 const abs = (path: string) => new URL(path, Astro.site).href;
 const canonical = abs(home[lang]);
 
-// 告诉搜索引擎和 AI：这些社交账号和产品都是同一个人的
+const ogImage = abs(`/og-${lang}.jpg`);
+const photo = await getImage({ src: profile.photo, width: 960, format: 'jpg' });
+
+// 告诉搜索引擎和 AI：这些社交账号和产品都是同一个人的。中英两页共用一个 @id，算同一个人
+const person = abs('/#person');
 const schema = {
   '@context': 'https://schema.org',
-  '@type': 'ProfilePage',
-  url: canonical,
-  mainEntity: {
-    '@type': 'Person',
-    name: profile.name,
-    jobTitle,
-    description: profile.role[lang],
-    url: canonical,
-    sameAs: socials.map((s) => s.href).filter(Boolean),
-    owns: works.map((w) => ({ '@type': 'WebSite', name: w.name, url: url(w) })),
-  },
+  '@graph': [
+    { '@type': 'ProfilePage', '@id': canonical, url: canonical, inLanguage: htmlLang, mainEntity: { '@id': person } },
+    {
+      '@type': 'Person',
+      '@id': person,
+      name: profile.name,
+      jobTitle,
+      description: profile.role[lang],
+      url: abs('/'),
+      image: abs(photo.src),
+      email: `mailto:${contact.email}`,
+      sameAs: socials.map((s) => s.href),
+    },
+    ...works.map((w) => ({ '@type': 'WebSite', name: w.name, url: url(w), creator: { '@id': person } })),
+  ],
 };
 ---
 
@@ -43,14 +52,23 @@ const schema = {
     <link rel="alternate" hreflang="zh-Hans" href={abs(home.zh)} />
     <link rel="alternate" hreflang="en" href={abs(home.en)} />
     <link rel="alternate" hreflang="x-default" href={abs(home.en)} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <meta property="og:type" content="profile" />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={ogLocale} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@tujiao" />
+    <meta name="twitter:image" content={ogImage} />
     <script type="application/ld+json" set:html={JSON.stringify(schema)} />
   </head>
   <body>

@@ -1,7 +1,8 @@
 ---
 // 晾衣绳（照搬 apiaiapi 官网）：一根下垂的绳子横贯整屏，作品的截图用夹子挂在上面，下面是域名和一句话。
 // 鼠标划过会被风吹得晃一下，可以抓住甩动，松手后弹回。900px 以下排成一行横向滑动；系统设置了"减少动态效果"就不晃。
-export type Print = { src: string; title: string; caption: string; alt: string };
+import { Image } from 'astro:assets';
+export type Print = { src: ImageMetadata; title: string; caption: string; alt: string };
 interface Props {
   prints: Print[];
   label: string;
@@ -25,7 +26,7 @@ const PW = 260;
                 <path d="M1 9 L13 9 L11 20 L3 20 Z" />
               </svg>
               <figure>
-                <img src={p.src} width="1200" height="750" alt={p.alt} decoding="async" draggable="false" />
+                <Image src={p.src} widths={[PW, PW * 2]} sizes={`${PW}px`} alt={p.alt} loading="eager" decoding="async" draggable="false" />
                 <figcaption>
                   <span class="prompt">{p.title}</span>
                   <span class="spec">{p.caption}</span>

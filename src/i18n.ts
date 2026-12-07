@@ -53,8 +53,8 @@ export const t = {
   en: {
     htmlLang: 'en',
     ogLocale: 'en_US',
-    title: `${profile.name} · ${profile.role.en}: ${n} products in ${months} months`,
-    description: `${profile.name} runs a one-person company and builds in public: ${n} products shipped alone between ${MONTHS[m0 - 1]}${y0 === y1 ? '' : ` ${y0}`} and ${MONTHS[m1 - 1]} ${y1}, from AI image tools to a developer API, a website builder and a cross-border e-commerce tool. Work, contact and social links.`,
+    title: `${profile.name}: ${n} products in ${months} months, built in public`,
+    description: `${profile.name} runs a one-person company and builds in public: ${n} live products shipped alone in ${months} months, from AI image tools to a developer API.`,
     jobTitle: 'Indie developer',
     skip: 'Skip to content',
     nav: { label: 'Main', work: 'Work', about: 'About', contact: 'Contact' },

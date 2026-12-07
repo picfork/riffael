@@ -1,5 +1,6 @@
 ---
 // 首页（中英文共用一份，界面文案在 i18n.ts，内容在 data.ts）
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Clothesline from './Clothesline.astro';
 import { profile, contact, socials, works, groups, shot, url, span, type Lang } from '../data';
@@ -66,7 +67,7 @@ const other = s.switchTo;
                 .map((w) => (
                   <li>
                     <a class="row" href={url(w)} target="_blank" rel="noopener">
-                      <img src={shot(w)} width="1200" height="750" alt="" loading="lazy" decoding="async" />
+                      <Image src={shot(w)} widths={[112, 224]} sizes="112px" alt="" />
                       <span class="row__name">
                         <strong>{w.name}</strong>
                         <span>{host(w)}</span>
@@ -95,7 +96,7 @@ const other = s.switchTo;
 
     <section class="container about" id="about">
       <div class="about__photo">
-        <img src={profile.photo} width="960" height="1200" alt={profile.name} loading="lazy" />
+        <Image src={profile.photo} widths={[480, 720, 960]} sizes="(max-width: 56.25rem) 66vw, 30vw" alt={profile.name} />
       </div>
       <div class="about__text">
         <h2>About</h2>

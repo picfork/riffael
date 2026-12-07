@@ -1,13 +1,15 @@
 // 全站内容：作品、联系方式、社交账号。界面文案和「关于我」简介在 i18n.ts（简介里的数字跟着这里的作品列表走）。
 // 要翻译的字段写成 { zh, en }。
 
+import portrait from './assets/portrait.jpg';
+
 export type Lang = 'zh' | 'en';
 type L = Record<Lang, string>;
 
 export const profile = {
   name: 'Riffael',
   role: { zh: '一人公司 · Build in Public', en: 'One-person company · Build in Public' } as L,
-  photo: '/portrait.jpg',
+  photo: portrait,
 };
 
 export const contact = {
@@ -21,8 +23,8 @@ const douyin: L = { zh: '抖音', en: 'Douyin' };
 export const socials: { name: L; handle: string; href: string; qr?: string; bio?: L }[] = [
   { name: { zh: 'X', en: 'X' }, handle: '@tujiao', href: 'https://x.com/tujiao' },
   { name: { zh: 'GitHub', en: 'GitHub' }, handle: '@arden', href: 'https://github.com/arden' },
-  { name: douyin, handle: 'nostr', href: 'https://v.douyin.com/8_ccJpVQWHM', qr: '/douyin-nostr.jpg', bio: { zh: '探索 AI（落地 & 变现）解决方案', en: 'Exploring AI solutions that ship and pay' } },
-  { name: douyin, handle: 'riffary', href: 'https://v.douyin.com/1JlvCFCizek', qr: '/douyin-riffary.jpg', bio: { zh: '一人公司 · Build in Public', en: 'One-person company · Build in Public' } },
+  { name: douyin, handle: 'nostr', href: 'https://www.douyin.com/user/MS4wLjABAAAAeIjzoTDHDNIqqJ7B1OBK1WsE7tBiWFhzlVEViwsn7p8', qr: '/douyin-nostr.jpg', bio: { zh: '探索 AI（落地 & 变现）解决方案', en: 'Exploring AI solutions that ship and pay' } },
+  { name: douyin, handle: 'riffary', href: 'https://www.douyin.com/user/MS4wLjABAAAA75QJihd3VjaoLYBVVrlkSMxaWu3Gr7PcvSG4n8KdhD79H2uupHAjSTql2kSST5tP', qr: '/douyin-riffary.jpg', bio: { zh: '一人公司 · Build in Public', en: 'One-person company · Build in Public' } },
 ];
 
 export type Work = {
@@ -64,5 +66,7 @@ const ym = (d: string) => d.split('.').map(Number) as [number, number];
 const [[y0, m0], [y1, m1]] = [ym(dates[0]!), ym(dates.at(-1)!)];
 export const span = { y0, m0, y1, m1, months: (y1 - y0) * 12 + m1 - m0 + 1 };
 
-export const shot = (w: Work) => `/works/${w.domain.replace(/^www\./, '').split('.')[0]}.jpg`;
+// 截图放在 src/assets/works，构建时 Astro 压成 WebP、按显示尺寸出几档
+const shots = import.meta.glob<{ default: ImageMetadata }>('./assets/works/*.jpg', { eager: true });
+export const shot = (w: Work) => shots[`./assets/works/${w.domain.replace(/^www\./, '').split('.')[0]}.jpg`]!.default;
 export const url = (w: Work) => `https://${w.domain}`;

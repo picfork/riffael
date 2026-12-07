@@ -133,3 +133,5 @@ dialog h2 { font-size: var(--text-display-s); }
 .socials li { align-content: start; }
 /* 手机上导航只留语言切换：单页往下滑就是全部，三个锚点挤不下 */
 @media (max-width: 30rem) { .mast__nav a:not(.mast__lang) { display: none; } }
+.notfound { display: grid; gap: var(--space-md); align-content: center; min-height: 100svh; }
+.notfound h1 { font-size: var(--text-display); }
