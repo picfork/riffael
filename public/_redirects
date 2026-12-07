@@ -1,0 +1,2 @@
+# 百度站长验证要原样访问 .html 地址；Cloudflare 默认会 307 去掉 .html，这里改成原地返回
+/baidu_verify_codeva-Cc3IIir1RX.html /baidu_verify_codeva-Cc3IIir1RX 200
