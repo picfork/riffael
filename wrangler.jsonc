@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // 纯静态：没有 Worker 脚本，dist 直接由 Workers 静态资源出。www → 根域名用 Cloudflare 重定向规则做
+  "name": "riffael-www",
+  "compatibility_date": "2026-11-15",
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  "routes": [{ "pattern": "riffael.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

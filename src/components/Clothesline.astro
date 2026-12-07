@@ -1,0 +1,336 @@
+---
+// 晾衣绳（照搬 apiaiapi 官网）：一根下垂的绳子横贯整屏，作品的截图用夹子挂在上面，下面是域名和一句话。
+// 鼠标划过会被风吹得晃一下，可以抓住甩动，松手后弹回。900px 以下排成一行横向滑动；系统设置了"减少动态效果"就不晃。
+export type Print = { src: string; title: string; caption: string; alt: string };
+interface Props {
+  prints: Print[];
+  label: string;
+}
+const { prints, label } = Astro.props;
+const TILTS = [-3, 2, -1.5, 3, -2.5, 1.5];
+// ponytail: 截图都是 1440×900 横图，宽度只有一档
+const PW = 260;
+---
+
+<div class="line" data-line>
+  <div class="track" tabindex="0" role="region" aria-label={label}>
+    <svg class="rope" aria-hidden="true"><path data-rope></path></svg>
+    <ul>
+      {
+        prints.map((p, i) => {
+          return (
+            <li class="unit" data-unit data-tilt={TILTS[i % TILTS.length]} style={`--tilt:${TILTS[i % TILTS.length]}deg;--pw:${PW}`}>
+              <svg class="peg" viewBox="0 0 14 20" aria-hidden="true">
+                <rect x="5" y="0" width="4" height="9" />
+                <path d="M1 9 L13 9 L11 20 L3 20 Z" />
+              </svg>
+              <figure>
+                <img src={p.src} width="1200" height="750" alt={p.alt} decoding="async" draggable="false" />
+                <figcaption>
+                  <span class="prompt">{p.title}</span>
+                  <span class="spec">{p.caption}</span>
+                </figcaption>
+              </figure>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</div>
+
+<style>
+  .line {
+    --k: 1;
+    position: relative;
+    /* 相片按宽度系数 --k 放大，但不超过首屏扣掉 --line-reserve 后剩下的高度，也不小于一半 */
+    --fit: clamp(180px, 100svh - var(--line-reserve, 0px), var(--k) * 360px);
+    height: calc(var(--fit) * 0.45 + 150px); /* 相片宽 260/360·fit，高再乘 0.625，加绳子垂度和图注 */
+  }
+  .track {
+    position: absolute;
+    inset: 0;
+  }
+  .rope {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .rope path {
+    fill: none;
+    stroke: var(--color-muted);
+    stroke-width: 1.25;
+    stroke-linecap: round;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .unit {
+    position: absolute;
+    left: 50%;
+    top: var(--space-xl);
+    width: calc(var(--pw) * var(--fit) / 360);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: top center;
+    transform: translateX(-50%) rotate(var(--tilt));
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .unit.dragging {
+    cursor: grabbing;
+  }
+  .peg {
+    width: 16px;
+    height: 23px;
+    margin-bottom: calc(-1 * var(--space-xs));
+    position: relative;
+    z-index: var(--z-raised);
+  }
+  .peg rect {
+    fill: var(--color-muted);
+  }
+  .peg path {
+    fill: var(--color-ink-2);
+  }
+  figure {
+    width: 100%;
+    margin: 0;
+  }
+  img {
+    width: 100%;
+    background: var(--color-paper-2);
+    box-shadow: 0 1px 2px oklch(21% 0.012 60 / 0.08), 0 8px 24px -12px oklch(21% 0.012 60 / 0.25);
+    outline: 1px solid color-mix(in oklab, var(--color-ink) 10%, transparent);
+    outline-offset: -1px;
+    pointer-events: none;
+  }
+  figcaption {
+    display: grid;
+    gap: var(--space-3xs);
+    padding-top: var(--space-xs);
+    font-size: var(--text-xs);
+    line-height: 1.4;
+    color: var(--color-ink-2);
+  }
+  .spec {
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (min-width: 100rem) {
+    .line {
+      --k: 1.25;
+    }
+  }
+  @media (max-width: 75rem) {
+    .line {
+      --k: 0.82;
+    }
+  }
+  @media (max-width: 62.5rem) {
+    .line {
+      --k: 0.7;
+    }
+  }
+  /* 窄屏：相片排成一行横着滑，绳子在夹子之间一段段垂下来 */
+  @media (max-width: 56.25rem) {
+    .line {
+      --k: 1;
+      height: auto;
+    }
+    .track {
+      position: relative;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+      scroll-padding-inline: var(--gutter);
+      scrollbar-width: none;
+    }
+    ul {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-xl);
+      width: max-content;
+      padding: var(--space-lg) var(--gutter) var(--space-lg);
+    }
+    .unit {
+      position: relative;
+      left: auto;
+      top: auto;
+      flex: none;
+      scroll-snap-align: start;
+      transform: rotate(var(--tilt));
+      touch-action: pan-x pan-y;
+    }
+  }
+  @media (min-width: 40rem) and (max-width: 56.25rem) {
+    .line {
+      --k: 1.3;
+    }
+  }
+  .track:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+  }
+</style>
+
+<script>
+  // 一个弹簧：x 往 target 拉，带阻尼。半隐式欧拉，每帧最多步进 1/30 秒防止卡顿后炸开
+  type Spring = { x: number; v: number; target: number; k: number; c: number };
+  const step = (s: Spring, dt: number) => {
+    s.v += (-s.k * (s.x - s.target) - s.c * s.v) * dt;
+    s.x += s.v * dt;
+    return Math.abs(s.v) > 0.01 || Math.abs(s.x - s.target) > 0.01;
+  };
+
+  const SAG = 44; // 绳子正中比两端低多少
+  const TOP = 20;
+  const BAND = 1360; // 相片挂在中间这么宽的一段里，超宽屏也不再散开
+  const ropeY = (f: number) => TOP + SAG * (1 - ((f - 0.5) * 2) ** 2);
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const narrow = matchMedia('(max-width: 56.25rem)');
+
+  for (const line of document.querySelectorAll<HTMLElement>('[data-line]')) {
+    const svg = line.querySelector<SVGSVGElement>('.rope')!;
+    const rope = line.querySelector<SVGPathElement>('[data-rope]')!;
+    const track = line.querySelector<HTMLElement>('.track')!;
+    const units = [...line.querySelectorAll<HTMLElement>('[data-unit]')];
+
+    const layout = () => {
+      if (narrow.matches) {
+        // 夹子都在同一高度，绳子从左边进、在每两个夹子之间垂一段、从右边出
+        for (const u of units) u.style.left = u.style.top = '';
+        const w = track.scrollWidth;
+        svg.style.width = `${w}px`;
+        const y = units[0]!.offsetTop + 6;
+        const xs = [0, ...units.map((u) => u.offsetLeft + u.offsetWidth / 2), w];
+        let d = `M 0 ${y - 10} `;
+        for (let i = 1; i < xs.length; i++) d += `Q ${(xs[i - 1]! + xs[i]!) / 2} ${y + 22} ${xs[i]} ${i === xs.length - 1 ? y - 10 : y} `;
+        rope.setAttribute('d', d);
+        return;
+      }
+      svg.style.width = '';
+      const w = line.clientWidth;
+      const band = Math.min(w * 0.94, BAND);
+      let d = '';
+      for (let i = 0; i <= 32; i++) d += `${i ? 'L' : 'M'} ${((w * i) / 32).toFixed(1)} ${ropeY(i / 32).toFixed(1)} `;
+      rope.setAttribute('d', d);
+      units.forEach((u, i) => {
+        const x = (w - band) / 2 + (band * (i + 0.5)) / units.length;
+        u.style.left = `${x}px`;
+        u.style.top = `${ropeY(x / w) - 6}px`;
+      });
+    };
+    layout();
+    addEventListener('resize', layout);
+    addEventListener('load', layout); // 字体和图片加载完，窄屏的宽度才准
+
+    // 风：偶尔一阵，从左往右扫过去。借每张相片自己的弹簧，只给一个初速度，荡几下靠阻尼停住
+    const gusts: ((strength: number) => void)[] = [];
+    const pws = units.map((u) => Number(u.style.getPropertyValue('--pw')) || 1);
+    const avgPw = pws.reduce((a, b) => a + b, 0) / pws.length;
+
+    for (const [i, u] of units.entries()) {
+      const tilt = Number(u.dataset.tilt);
+      const rot: Spring = { x: tilt, v: 0, target: tilt, k: 180, c: 12 };
+      const scale: Spring = { x: 1, v: 0, target: 1, k: 300, c: 20 };
+      let raf = 0;
+      let last = 0;
+      let dragging = false;
+      let hovered = false;
+      let startX = 0;
+
+      const render = () => {
+        const shift = narrow.matches ? '' : 'translateX(-50%) ';
+        u.style.transform = `${shift}rotate(${rot.x}deg) scale(${scale.x})`;
+      };
+      const tick = (t: number) => {
+        const dt = Math.min((t - last) / 1000, 1 / 30);
+        last = t;
+        const swinging = !dragging && step(rot, dt);
+        const growing = step(scale, dt);
+        render();
+        raf = swinging || growing || dragging ? requestAnimationFrame(tick) : 0;
+      };
+      const kick = () => {
+        if (still.matches) return;
+        if (!raf) {
+          last = performance.now();
+          raf = requestAnimationFrame(tick);
+        }
+      };
+      const to = (s: Spring, target: number, k: number, c: number) => Object.assign(s, { target, k, c });
+
+      // 大相片重一点：同样的风，荡得小一些
+      const weight = Math.sqrt(pws[i]! / avgPw);
+      gusts.push((strength) => {
+        if (dragging || hovered || still.matches) return;
+        rot.v += (strength * (0.8 + Math.random() * 0.4)) / weight;
+        kick();
+      });
+
+      u.addEventListener('pointerenter', (e) => {
+        if (dragging || e.pointerType !== 'mouse') return;
+        hovered = true;
+        to(rot, tilt + (Math.random() > 0.5 ? 7 : -7), 150, 9);
+        to(scale, 1.02, 300, 20);
+        kick();
+      });
+      u.addEventListener('pointerleave', () => {
+        hovered = false;
+        if (dragging) return;
+        to(rot, tilt, 140, 11);
+        to(scale, 1, 300, 20);
+        kick();
+      });
+      u.addEventListener('pointerdown', (e) => {
+        // 窄屏用手指是在横向滑动，不抓
+        if (still.matches || (narrow.matches && e.pointerType !== 'mouse')) return;
+        dragging = true;
+        startX = e.clientX;
+        u.setPointerCapture(e.pointerId);
+        u.classList.add('dragging');
+        to(scale, 1.04, 320, 22);
+        kick();
+      });
+      u.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        rot.x = tilt + Math.max(-30, Math.min(30, (e.clientX - startX) * 0.4));
+        rot.v = 0;
+      });
+      const release = () => {
+        if (!dragging) return;
+        dragging = false;
+        u.classList.remove('dragging');
+        // 松手：软一点、阻尼小一点的弹簧，甩出去再荡回来
+        to(rot, tilt, 110, 7);
+        to(scale, 1, 300, 20);
+        kick();
+      };
+      u.addEventListener('pointerup', release);
+      u.addEventListener('pointercancel', release);
+    }
+
+    let onScreen = true;
+    new IntersectionObserver(([e]) => (onScreen = e!.isIntersecting)).observe(line);
+    const blow = () => {
+      if (onScreen && !document.hidden) {
+        // 摆幅约 1°（弹簧阻尼不小，实测初速度 20 只荡 0.6°），每张晚 90ms 起，像一阵风扫过绳子
+        // 风从左往右：相片下摆往右甩，就是逆时针（CSS 里负角度）
+        const strength = -34;
+        gusts.forEach((g, i) => setTimeout(() => g(strength), i * 90));
+      }
+      setTimeout(blow, 6000 + Math.random() * 6000);
+    };
+    // 打开页面先来一阵，让人看出相片是挂着的
+    setTimeout(blow, 900);
+  }
+</script>

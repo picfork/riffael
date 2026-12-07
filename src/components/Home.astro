@@ -1,0 +1,157 @@
+---
+// 首页（中英文共用一份，界面文案在 i18n.ts，内容在 data.ts）
+import Base from '../layouts/Base.astro';
+import Clothesline from './Clothesline.astro';
+import { profile, contact, socials, works, groups, shot, url, span, type Lang } from '../data';
+import { t, home } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t[lang];
+const host = (w: (typeof works)[number]) => w.domain.replace(/^www\./, '');
+const hung = works.filter((w) => w.hang).map((w) => ({ src: shot(w), title: host(w), caption: s.since(w.since), alt: s.shotAlt(w.name) }));
+const imageCount = works.filter((w) => w.group === 'image').length;
+const other = s.switchTo;
+---
+
+<Base lang={lang}>
+  <header class="container mast">
+    <a class="mark" href={home[lang]}><span class="seal" aria-hidden="true">R</span>{profile.name}</a>
+    <nav class="mast__nav" aria-label={s.nav.label}>
+      <a href="#work">{s.nav.work}</a>
+      <a href="#about">{s.nav.about}</a>
+      <a href="#contact">{s.nav.contact}</a>
+      <a class="mast__lang" href={home[other.lang]} hreflang={t[other.lang].htmlLang} lang={t[other.lang].htmlLang} aria-label={other.aria}>{other.label}</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container hero__head">
+        <h1>One person.{'\n'}<em>{works.length}</em> live products.</h1>
+        <div class="hero__aside">
+          <p class="lead">{s.lead}</p>
+          <div class="actions">
+            <a class="btn btn--primary" href="#work">{s.seeWork}</a>
+            <button class="btn" type="button" commandfor="wechat" command="show-modal">{s.wechat}</button>
+          </div>
+        </div>
+      </div>
+      <Clothesline prints={hung} label={s.lineLabel} />
+    </section>
+
+    <section class="container stats" aria-label={s.statsLabel}>
+      <dl>
+        {[works.length, span.months, imageCount, 1].map((v, i) => <div><dt>{s.stats[i]}</dt><dd class="figure">{v}</dd></div>)}
+      </dl>
+    </section>
+
+    <section class="container work" id="work">
+      <div class="section-head">
+        <h2>Work</h2>
+        <p class="lead">{s.workLead}</p>
+      </div>
+      {
+        groups.map((g) => (
+          <div class="group">
+            <div class="group__head">
+              <h3>{g.title[lang]}</h3>
+              <p>{g.note[lang]}</p>
+            </div>
+            <ul class="rows">
+              {works
+                .filter((w) => w.group === g.id)
+                .map((w) => (
+                  <li>
+                    <a class="row" href={url(w)} target="_blank" rel="noopener">
+                      <img src={shot(w)} width="1200" height="750" alt="" loading="lazy" decoding="async" />
+                      <span class="row__name">
+                        <strong>{w.name}</strong>
+                        <span>{host(w)}</span>
+                      </span>
+                      <span class="row__line">{w.line[lang]}</span>
+                      <span class="row__since num">{w.since}</span>
+                      <span class="row__go" aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        ))
+      }
+    </section>
+
+    <section class="container skills" aria-labelledby="skills-h">
+      <div class="section-head">
+        <h2 id="skills-h">What I do</h2>
+        <p class="lead">{s.skillsLead}</p>
+      </div>
+      <ol>
+        {s.skills.map(([h, p]) => <li><h3>{h}</h3><p>{p}</p></li>)}
+      </ol>
+    </section>
+
+    <section class="container about" id="about">
+      <div class="about__photo">
+        <img src={profile.photo} width="1279" height="1706" alt={profile.name} loading="lazy" />
+      </div>
+      <div class="about__text">
+        <h2>About</h2>
+        {profile.bio[lang].map((p) => <p>{p}</p>)}
+      </div>
+    </section>
+  </main>
+
+  <footer class="contact" id="contact">
+    <div class="container contact__inner">
+      <h2>Let’s talk.</h2>
+      <p class="lead">{s.contactLead}</p>
+      <div class="actions">
+        <button class="btn btn--primary" type="button" commandfor="wechat" command="show-modal">{s.wechat}</button>
+        <a class="btn btn--plain" href={`mailto:${contact.email}`}>{contact.email}</a>
+      </div>
+      <ul class="socials">
+        {
+          socials.map((a) => (
+            <li>
+              <span class="socials__name">{a.name[lang]}</span>
+              <a href={a.href} target="_blank" rel="me noopener">{a.handle}</a>
+              {a.bio && <span class="socials__bio">{a.bio[lang]}</span>}
+              {a.qr && (
+                <button class="socials__qr" type="button" commandfor={`qr-${a.handle}`} command="show-modal">
+                  {s.seeQr}
+                </button>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+      <p class="fine">© 2026 {profile.name} · riffael.com</p>
+    </div>
+  </footer>
+
+  <dialog id="wechat" aria-labelledby="wechat-h">
+    <h2 id="wechat-h">{s.wechat}</h2>
+    <img class="qr-card" src={contact.wechatQr} width="888" height="1191" alt={s.wechatAlt(contact.wechat)} loading="lazy" />
+    <p>{s.wechatId}<strong>{contact.wechat}</strong></p>
+    <p class="fine">{s.wechatNote}</p>
+    <button class="btn" type="button" commandfor="wechat" command="close">{s.close}</button>
+  </dialog>
+
+  {
+    socials
+      .filter((a) => a.qr)
+      .map((a) => (
+        <dialog id={`qr-${a.handle}`} aria-label={s.qrAlt(a.name[lang], a.handle)}>
+          <img class="qr-card" src={a.qr} width="900" height="1344" alt={s.qrAlt(a.name[lang], a.handle)} loading="lazy" />
+          <p class="fine">{s.qrNote(a.name[lang])}</p>
+          <div class="actions">
+            <a class="btn btn--primary" href={a.href} target="_blank" rel="me noopener">{s.openProfile}</a>
+            <button class="btn" type="button" commandfor={`qr-${a.handle}`} command="close">{s.close}</button>
+          </div>
+        </dialog>
+      ))
+  }
+</Base>

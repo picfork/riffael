@@ -1,0 +1,60 @@
+---
+import '@fontsource/sofia-sans-extra-condensed/300.css';
+import '@fontsource/sofia-sans-extra-condensed/500.css';
+import '@fontsource/barlow/400.css';
+import '@fontsource/barlow/500.css';
+import '../styles/site.css';
+import { profile, socials, works, url, type Lang } from '../data';
+import { t, home } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const { title, description, jobTitle, htmlLang, ogLocale, skip } = t[lang];
+const abs = (path: string) => new URL(path, Astro.site).href;
+const canonical = abs(home[lang]);
+
+// 告诉搜索引擎和 AI：这些社交账号和产品都是同一个人的
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url: canonical,
+  mainEntity: {
+    '@type': 'Person',
+    name: profile.name,
+    jobTitle,
+    description: profile.role[lang],
+    url: canonical,
+    sameAs: socials.map((s) => s.href).filter(Boolean),
+    owns: works.map((w) => ({ '@type': 'WebSite', name: w.name, url: url(w) })),
+  },
+};
+---
+
+<!doctype html>
+<html lang={htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="zh-Hans" href={abs(home.zh)} />
+    <link rel="alternate" hreflang="en" href={abs(home.en)} />
+    <link rel="alternate" hreflang="x-default" href={abs(home.en)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@tujiao" />
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{skip}</a>
+    <slot />
+  </body>
+</html>
