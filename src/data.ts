@@ -1,4 +1,4 @@
-// 全站内容都在这一个文件里：加作品、改简介、换联系方式只改这里。界面上的固定文案在 i18n.ts。
+// 全站内容：作品、联系方式、社交账号。界面文案和「关于我」简介在 i18n.ts（简介里的数字跟着这里的作品列表走）。
 // 要翻译的字段写成 { zh, en }。
 
 export type Lang = 'zh' | 'en';
@@ -7,19 +7,6 @@ type L = Record<Lang, string>;
 export const profile = {
   name: 'Riffael',
   role: { zh: '一人公司 · Build in Public', en: 'One-person company · Build in Public' } as L,
-  // TODO(待你确认)：关于我的三段话，是按作品推出来的草稿
-  bio: {
-    zh: [
-      '我一个人做产品：从想法、设计、写代码到部署上线、做 SEO、接支付，全部自己来。',
-      '这几个月我陆续上线了一批产品，大多是 AI 图像工具，把一张普通照片变成真正用得上的东西：贴纸、请柬、商品图、菜单海报。',
-      '我相信小而具体的产品：一个页面讲清楚它能做什么，先免费看效果，再决定要不要付钱。',
-    ],
-    en: [
-      'I build products on my own: idea, design, code, deployment, SEO and payments, all of it.',
-      'Over the past few months I have shipped a run of products, mostly AI image tools that turn an ordinary photo into something you can actually use: stickers, invitations, product shots, menu posters.',
-      'I believe in small, specific products: one page that says clearly what it does, a free preview first, and payment only once you have seen the result.',
-    ],
-  },
   photo: '/me.jpg',
 };
 

@@ -19,6 +19,12 @@ export const t = {
     nav: { label: '主导航', work: '作品', about: '关于', contact: '联系' },
     switchTo: { lang: 'en' as Lang, label: 'EN', aria: 'English version' },
     lead: `我是 ${profile.name}，一人公司，Build in Public。${y0} 年 ${m0} 月到 ${y0 === y1 ? '' : `${y1} 年 `}${m1} 月，我一个人上线了 ${n} 个产品，每一个现在都能打开、能用。`,
+    // 关于我。数字和月份跟着 data.ts 的作品列表走
+    bio: [
+      `我是 ${profile.name}，一个人经营一家公司，Build in Public。`,
+      `${y0} 年 ${m0} 月到 ${y0 === y1 ? '' : `${y1} 年 `}${m1} 月，我一个人上线了 ${n} 个产品：从想法、设计、写代码，到部署、SEO、接支付，全部自己来。做了什么、赚了多少、踩了哪些坑，都公开在抖音和 X 上。`,
+      '我相信小而具体的产品：一个页面讲清楚它能做什么，先免费看效果，再决定要不要付钱。',
+    ],
     seeWork: '看作品',
     wechat: '加微信',
     lineLabel: '部分作品的首页截图',
@@ -54,6 +60,11 @@ export const t = {
     nav: { label: 'Main', work: 'Work', about: 'About', contact: 'Contact' },
     switchTo: { lang: 'zh' as Lang, label: '中文', aria: '中文版' },
     lead: `I’m ${profile.name}: a one-person company, building in public. Between ${MONTHS[m0 - 1]}${y0 === y1 ? '' : ` ${y0}`} and ${MONTHS[m1 - 1]} ${y1} I shipped ${n} products on my own, and every one of them is live and usable today.`,
+    bio: [
+      `I’m ${profile.name}: a one-person company, building in public.`,
+      `Between ${MONTHS[m0 - 1]}${y0 === y1 ? '' : ` ${y0}`} and ${MONTHS[m1 - 1]} ${y1} I shipped ${n} products on my own, from idea, design and code to deployment, SEO and payments. What I build, what it earns and what goes wrong is all out in the open on Douyin and X.`,
+      'I believe in small, specific products: one page that says clearly what it does, a free preview first, and payment only once you have seen the result.',
+    ],
     seeWork: 'See the work',
     wechat: 'WeChat',
     lineLabel: 'Homepage screenshots of selected work',
