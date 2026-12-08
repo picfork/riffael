@@ -97,7 +97,7 @@ const other = s.switchTo;
 
     <section class="container about" id="about">
       <div class="about__photo">
-        <Image src={profile.photo} widths={[480, 720, 960]} sizes="(max-width: 56.25rem) 66vw, 30vw" alt={profile.name} />
+        <Image src={profile.photo} widths={[480, 720, 960]} sizes="(max-width: 56.25rem) 66vw, 30vw" quality={60} alt={profile.name} />
       </div>
       <div class="about__text">
         <h2 lang="en">About</h2>
@@ -130,7 +130,7 @@ const other = s.switchTo;
           ))
         }
       </ul>
-      <p class="fine">© 2026 {profile.name}</p>
+      <p class="fine">© {new Date().getFullYear()} {profile.name}</p>
     </div>
   </footer>
 

@@ -34,7 +34,7 @@ const schema = {
       description: profile.role[lang],
       url: abs('/'),
       image: abs(photo.src),
-      email: `mailto:${contact.email}`,
+      email: contact.email,
       sameAs: socials.map((s) => s.href),
     },
     ...works.map((w) => ({ '@type': 'WebSite', name: w.name, url: url(w), creator: { '@id': person } })),
