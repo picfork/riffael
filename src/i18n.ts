@@ -49,6 +49,7 @@ export const t = {
     qrNote: (app: string) => `手机上长按识别，或者打开${app}，在搜索页扫一扫。`,
     openProfile: '打开主页',
     close: '关闭',
+    newTab: '（新窗口打开）',
   },
   en: {
     htmlLang: 'en',
@@ -89,5 +90,6 @@ export const t = {
     qrNote: (app: string) => `On a phone, long-press to scan, or open ${app} and use the scanner on its search page.`,
     openProfile: 'Open profile',
     close: 'Close',
+    newTab: ' (opens in a new tab)',
   },
 };

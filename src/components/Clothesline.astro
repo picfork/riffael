@@ -1,20 +1,21 @@
 ---
 // 晾衣绳（照搬 apiaiapi 官网）：一根下垂的绳子横贯整屏，作品的截图用夹子挂在上面，下面是域名和一句话。
-// 鼠标划过会被风吹得晃一下，可以抓住甩动，松手后弹回。900px 以下排成一行横向滑动；系统设置了"减少动态效果"就不晃。
+// 点一下打开对应产品；鼠标划过会被风吹得晃一下，按住拖动能甩，松手后弹回。900px 以下排成一行横向滑动；系统设置了"减少动态效果"就不晃。
 import { Image } from 'astro:assets';
-export type Print = { src: ImageMetadata; title: string; caption: string; alt: string };
+export type Print = { src: ImageMetadata; title: string; caption: string; alt: string; href: string };
 interface Props {
   prints: Print[];
   label: string;
+  newTab: string;
 }
-const { prints, label } = Astro.props;
+const { prints, label, newTab } = Astro.props;
 const TILTS = [-3, 2, -1.5, 3, -2.5, 1.5];
 // ponytail: 截图都是 1440×900 横图，宽度只有一档
 const PW = 260;
 ---
 
 <div class="line" data-line>
-  <div class="track" tabindex="0" role="region" aria-label={label}>
+  <div class="track" role="region" aria-label={label}>
     <svg class="rope" aria-hidden="true"><path data-rope></path></svg>
     <ul>
       {
@@ -25,13 +26,16 @@ const PW = 260;
                 <rect x="5" y="0" width="4" height="9" />
                 <path d="M1 9 L13 9 L11 20 L3 20 Z" />
               </svg>
-              <figure>
-                <Image src={p.src} widths={[PW, PW * 2]} sizes={`${PW}px`} alt={p.alt} loading="eager" decoding="async" draggable="false" />
-                <figcaption>
-                  <span class="prompt">{p.title}</span>
-                  <span class="spec">{p.caption}</span>
-                </figcaption>
-              </figure>
+              <a href={p.href} target="_blank" rel="noopener" draggable="false">
+                <figure>
+                  <Image src={p.src} widths={[PW, PW * 2]} sizes={`${PW}px`} alt={p.alt} loading="eager" decoding="async" draggable="false" />
+                  <figcaption>
+                    <span class="prompt">{p.title}</span>
+                    <span class="spec">{p.caption}</span>
+                  </figcaption>
+                </figure>
+                <span class="visually-hidden">{newTab}</span>
+              </a>
             </li>
           );
         })
@@ -86,7 +90,14 @@ const PW = 260;
     touch-action: none;
     user-select: none;
   }
-  .unit.dragging {
+  .unit > a {
+    display: block;
+    width: 100%;
+    color: inherit;
+    text-decoration: none;
+  }
+  .unit.dragging,
+  .unit.dragging > a {
     cursor: grabbing;
   }
   .peg {
@@ -177,10 +188,6 @@ const PW = 260;
       --k: 1.3;
     }
   }
-  .track:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: -2px;
-  }
 </style>
 
 <script>
@@ -245,7 +252,9 @@ const PW = 260;
       const scale: Spring = { x: 1, v: 0, target: 1, k: 300, c: 20 };
       let raf = 0;
       let last = 0;
+      let pressed = false;
       let dragging = false;
+      let dragged = false;
       let hovered = false;
       let startX = 0;
 
@@ -288,6 +297,7 @@ const PW = 260;
       u.addEventListener('pointerleave', () => {
         hovered = false;
         if (dragging) return;
+        pressed = false;
         to(rot, tilt, 140, 11);
         to(scale, 1, 300, 20);
         kick();
@@ -295,20 +305,30 @@ const PW = 260;
       u.addEventListener('pointerdown', (e) => {
         // 窄屏用手指是在横向滑动，不抓
         if (still.matches || (narrow.matches && e.pointerType !== 'mouse')) return;
-        dragging = true;
+        pressed = true;
+        dragged = false;
         startX = e.clientX;
-        u.setPointerCapture(e.pointerId);
-        u.classList.add('dragging');
         to(scale, 1.04, 320, 22);
         kick();
       });
       u.addEventListener('pointermove', (e) => {
+        // 挪过 4px 才算拖，不然就是点击，让链接照常打开
+        if (pressed && !dragging && Math.abs(e.clientX - startX) > 4) {
+          dragging = dragged = true;
+          u.setPointerCapture(e.pointerId);
+          u.classList.add('dragging');
+        }
         if (!dragging) return;
         rot.x = tilt + Math.max(-30, Math.min(30, (e.clientX - startX) * 0.4));
         rot.v = 0;
       });
       const release = () => {
-        if (!dragging) return;
+        pressed = false;
+        if (!dragging) {
+          to(scale, 1, 300, 20);
+          kick();
+          return;
+        }
         dragging = false;
         u.classList.remove('dragging');
         // 松手：软一点、阻尼小一点的弹簧，甩出去再荡回来
@@ -318,6 +338,9 @@ const PW = 260;
       };
       u.addEventListener('pointerup', release);
       u.addEventListener('pointercancel', release);
+      u.addEventListener('click', (e) => {
+        if (dragged) e.preventDefault();
+      });
     }
 
     let onScreen = true;
