@@ -1,3 +1,6 @@
+/* 标题字体到之前先用缩窄到同宽的 Arial/Roboto 顶着，换字体时标题不改折行、不跳（比例按首屏 H1 两行实测，宁窄勿宽：后备字比真字宽就会多折一行） */
+@font-face { font-family: "Sofia fallback"; src: local("Arial"), local("Roboto"); font-weight: 100 400; size-adjust: 52%; unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: "Sofia fallback"; src: local("Arial"), local("Roboto"); font-weight: 401 900; size-adjust: 56.5%; unicode-range: U+0000-00FF, U+2000-206F; }
 /* 和 apiaiapi 同一套骨架（间距、字号、字体、零圆角、细线），换成自己的颜色：暖白纸底、墨黑字、一点朱红（印章红） */
 :root {
   color-scheme: light;
@@ -16,7 +19,7 @@
   --color-night-ink-2: oklch(82% 0.01 80); --color-night-muted: oklch(68% 0.01 75); --color-night-rule: oklch(34% 0.01 60); --color-night-hover: oklch(28% 0.01 60);
   --color-scrim: oklch(21% 0.012 60 / 0.55);
   --color-accent: oklch(55% 0.19 32); --color-accent-deep: oklch(45% 0.16 30); --color-accent-ink: oklch(98% 0.005 85); --color-focus: oklch(55% 0.19 32);
-  --font-display: "Sofia Sans Extra Condensed", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", ui-sans-serif, sans-serif; --font-body: "Barlow", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", ui-sans-serif, sans-serif;
+  --font-display: "Sofia Sans Extra Condensed", "Sofia fallback", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", ui-sans-serif, sans-serif; --font-body: "Barlow", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", ui-sans-serif, sans-serif;
   --font-seal: Georgia, "Songti SC", serif;
   --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --radius-card: 0; --radius-pill: 0; --rule-hair: 1px; --shadow-card: none;

@@ -156,3 +156,16 @@ const other = s.switchTo;
       ))
   }
 </Base>
+
+<script>
+  // commandfor/command 太新（Safari 26.2 前、旧 iOS 微信里不认），不认就手动接上，否则按钮点了没反应
+  if (!('command' in HTMLButtonElement.prototype)) {
+    document.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest('button[commandfor]');
+      const d = b && document.getElementById(b.getAttribute('commandfor')!);
+      if (!(d instanceof HTMLDialogElement)) return;
+      if (b.getAttribute('command') === 'close') d.close();
+      else d.showModal();
+    });
+  }
+</script>

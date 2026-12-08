@@ -4,6 +4,7 @@ import '@fontsource/sofia-sans-extra-condensed/500.css';
 import '@fontsource/barlow/400.css';
 import '@fontsource/barlow/500.css';
 import '../styles/site.css';
+import titleFont from '@fontsource/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-300-normal.woff2?url';
 import { getImage } from 'astro:assets';
 import { profile, contact, socials, works, url, type Lang } from '../data';
 import { t, home } from '../i18n';
@@ -47,6 +48,7 @@ const schema = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    <link rel="preload" href={titleFont} as="font" type="font/woff2" crossorigin />
     <meta name="description" content={description} />
     <!-- 百度站长平台的站点验证（HTML 标签方式，和根目录的 baidu_verify_ 文件是同一个码） -->
     <meta name="baidu-site-verification" content="codeva-Cc3IIir1RX" />
